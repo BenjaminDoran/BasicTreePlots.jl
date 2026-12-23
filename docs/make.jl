@@ -36,6 +36,7 @@ include("helpers/helpers.jl")
 include("helpers/figure_block.jl")
 include("helpers/attrdocs_block.jl")
 include("helpers/shortdocs_block.jl")
+include("helpers/check_figures.jl")
 
 function main(ARGS)
     args = parse_args(ARGS)
@@ -100,13 +101,15 @@ function main(ARGS)
     ]
 
     empty!(MakieDocsHelpers.FIGURES)
+    prettyurls = get(ENV, "CI", "false") == "true"
     Documenter.makedocs(;
         # modules = [BasicTreePlots],
         authors = "Benjamin Doran and collaborators",
         repo = "https://github.com/$ORG_NAME/$PACKAGE_NAME/blob/{commit}{path}#{line}",
         sitename = PACKAGE_NAME,
         format = Documenter.HTML(;
-            prettyurls = get(ENV, "CI", "false") == "true",
+            prettyurls,
+            example_size_threshold = 0,
             canonical = "https://$ORG_NAME.github.io/$PACKAGE_NAME",
             assets = String[],
             repolink = "https://github.com/$ORG_NAME/$PACKAGE_NAME",
@@ -117,7 +120,12 @@ function main(ARGS)
             nested_filter(pages, r"src/(gallery|tutorials|reference)/(?!overview)"),
         ),
         pagesonly = true,
+        doctest = true,
     )
+    plot_pages = [
+        page for page in unnest(pages) if occursin(r"^(tutorials|gallery|reference)/", page)
+    ]
+    check_figures("src", "build", plot_pages; prettyurls)
 
     if !args.liveserver
         Documenter.deploydocs(; repo = "github.com/$ORG_NAME/$PACKAGE_NAME")

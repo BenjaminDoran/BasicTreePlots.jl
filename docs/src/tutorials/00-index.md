@@ -123,7 +123,7 @@ hidedecorations!(ax)
 hidespines!(ax)
 
 p = treeplot!(tree; branchcolor = branchcolors, branchwidth = branchwidths)
-treelabels!(tp; fontsize = 20)
+treelabels!(p; fontsize = 20)
 Colorbar(fig[1, 2][3, 1], p)
 fig
 ````
