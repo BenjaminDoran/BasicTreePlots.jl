@@ -3,9 +3,10 @@
 abstract type FigureBlocks <: Documenter.Expanders.NestedExpanderPipeline end
 
 
-Documenter.Selectors.order(::Type{FigureBlocks}) = 8.0 # like @example
+Documenter.Selectors.order(::Type{FigureBlocks}) = 7.9 # before @example
 Documenter.Selectors.matcher(::Type{FigureBlocks}, node, page, doc) =
-    Documenter.iscode(node, r"^@figure")
+    node.element isa MarkdownAST.CodeBlock &&
+    occursin(r"^@figure(?:\s|$)", node.element.info)
 
 module MakieDocsHelpers
 import ImageTransformations
@@ -200,7 +201,9 @@ function Documenter.Selectors.runner(::Type{FigureBlocks}, node, page, doc)
     )
     Documenter.Selectors.runner(Documenter.Expanders.ExampleBlocks, node, page, doc)
 
-    last_png = MakieDocsHelpers.FIGURES[MakieDocsHelpers.PageInfo(page.source, title)][end]
+    # Documenter reports evaluation errors and leaves the failing block unexpanded.
+    node.element isa Documenter.MultiOutput || return
+    last_png = last(MakieDocsHelpers.FIGURES[MakieDocsHelpers.PageInfo(page.source, title)])
     @assert last_png.id == id
     size_px = last_png.size_px
 
@@ -219,7 +222,7 @@ function Documenter.Selectors.runner(::Type{FigureBlocks}, node, page, doc)
         node,
         @ast Documenter.RawNode(
             :html,
-            "<img src=\"$(MakieDocsHelpers.IMGDIR)/$image_name\" width=\"$(size_px[1])px\" height=\"$(size_px[2])px\"/>",
+            "<img src=\"$(MakieDocsHelpers.IMGDIR)/$image_name\" alt=\"Plot example\" width=\"$(size_px[1])px\" height=\"$(size_px[2])px\"/>",
         )
     )
 end

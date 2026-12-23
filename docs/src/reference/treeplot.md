@@ -27,6 +27,23 @@ tp.orderedpoints[]
 can be used to get the coordinates of each node and leaf respectively.
 The order of these points is the same as the order of nodes in `AbstractTrees.PreOrderDFS(tree)`.
 
+```jldoctest
+julia> using BasicTreePlots, CairoMakie
+
+julia> tree = (:a, (:b, :c));
+
+julia> fig, ax, tp = treeplot(tree);
+
+julia> length(tp.orderedpoints[])
+5
+
+julia> tp.orderedpoints[] == [tp.nodepoints[][node] for node in PreOrderDFS(tree)]
+true
+
+julia> tp.maxtreedepth[] == 2
+true
+```
+
 It can be used directly in a `Makie.scatter!` plot or any other plot where we want to plot over each node.
 
 ```@figure treeplot
@@ -62,7 +79,6 @@ treelabels!(tp; depth=tp.maxtreedepth)
 ## equivalent to
 ## treelabels!(tp; depth=:align)
 fig
-
 ```
 
 ### tp.tree
